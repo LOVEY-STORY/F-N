@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valentine's Interactive Adventure ❤️</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Mali', cursive; 
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating Hearts Background */
+    .floating-hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .floating-heart-bg {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.15);
+      font-size: 1.5rem;
+      animation: floatUpBg 15s linear infinite;
+    }
+
+    @keyframes floatUpBg {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .main-wrapper {
+      position: relative;
+      width: 380px;
+      height: 580px;
+      z-index: 10;
+    }
+
+    /* ================= Scene 1: The Bear Game ================= */
+    .scene-game {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffffff 0%, #ffe5f0 100%);
+      border-radius: 25px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.5) inset;
+      z-index: 10;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.8s, transform 0.8s;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+    }
+
+    /* Sparkle Effects */
+    .sparkle-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+      animation: sparkleAnim 2s ease-in-out infinite;
+    }
+
+    @keyframes sparkleAnim {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .bear-character {
+      position: absolute;
+      bottom: 80px;
+      left: -100px;
+      width: 350px; 
+      height: auto;
+      transition: opacity 0.3s ease-out;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+      animation: runBear 2.2s linear infinite alternate;
+      z-index: 5;
+    }
+
+    .target-heart {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 4rem;
+      z-index: 4;
+      cursor: pointer;
+      transition: opacity 0.3s ease-out;
+    }
+    
+    .target-heart i {
+      color: #ff6b9d; /* ชมพู */
+      filter: drop-shadow(0 4px 8px rgba(255, 107, 157, 0.4));
+      animation: pulse 1.5s infinite;
+    }
+
+    .drop-item-heart {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0;
+      z-index: 3;
+    }
+
+    /* [แก้ไข] เปลี่ยนสีไอเท็มที่ตกเป็นสีชมพู */
+    .drop-item-heart i {
+      color: #ff6b9d; 
+      filter: drop-shadow(0 4px 8px rgba(255, 107, 157, 0.4));
+    }
+
+    .falling-anim {
+      animation: marioDropItem 1s cubic-bezier(0.5, 0, 0.5, 1) forwards;
+    }
+
+    .game-title {
+      margin-top: 50px;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      text-align: center;
+      font-size: 2.2rem;
+      line-height: 1.4;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      filter: drop-shadow(0 2px 4px rgba(255, 107, 157, 0.3));
+      letter-spacing: 1px;
+    }
+
+    .jump-btn {
+      position: absolute;
+      bottom: 40px;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      color: white;
+      border: none;
+      padding: 16px 50px;
+      font-size: 1.3rem;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 107, 157, 0.4);
+      transition: all 0.3s;
+      font-weight: 700;
+      font-family: 'Mali', cursive;
+      z-index: 20;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .jump-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(255, 107, 157, 0.5);
+    }
+
+    .jump-btn:active { 
+      transform: scale(0.95) translateY(0);
+    }
+
+    /* [แก้ไข] แก้ไข CSS Selector และเปลี่ยนเป็นสีชมพู */
+    .explosion-heart {
+      position: absolute;
+      color: #ff6b9d; /* กำหนดสีชมพูตรงนี้เลย */
+      font-size: 1.5rem;
+      pointer-events: none;
+      animation: explodeOut 1.5s ease-out forwards;
+      z-index: 100;
+      filter: drop-shadow(0 2px 4px rgba(255, 107, 157, 0.3));
+    }
+
+    /* ================= Scene 2: Minimal Flower ================= */
+    .scene-flower {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 100%);
+      border-radius: 25px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.5) inset;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 1s, transform 1s;
+      pointer-events: none;
+      padding-bottom: 60px;
+      overflow: hidden;
+    }
+
+    .scene-flower.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: all;
+    }
+
+    .flower-title {
+      position: absolute;
+      top: 50px;
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      letter-spacing: 2px;
+      filter: drop-shadow(0 2px 4px rgba(255, 107, 157, 0.3));
+    }
+
+    .flower-circle {
+      width: 260px;
+      height: 260px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 240, 250, 0.9) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      animation: breathe 3s ease-in-out infinite;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(255, 107, 157, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .minimal-flower {
+      width: 420px; 
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.1));
+    }
+
+    .open-btn {
+      position: absolute;
+      bottom: 50px;
+      background: white;
+      color: #ff6b9d;
+      border: 3px solid #ff6b9d;
+      padding: 14px 60px;
+      font-size: 1.3rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 700;
+      font-family: 'Mali', cursive;
+      box-shadow: 0 8px 20px rgba(255, 107, 157, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .open-btn:hover {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px rgba(255, 107, 157, 0.4);
+    }
+
+    /* ================= Scene 3: Content ================= */
+    .scene-content {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffffff 0%, #ffe5f0 100%);
+      border-radius: 25px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.5) inset;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 25px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s, transform 1s;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scene-content.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .couple-photo {
+      width: 90%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 5px solid white;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      margin-bottom: 25px;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 2s ease, transform 2s ease;
+    }
+
+    .couple-photo.show { 
+      opacity: 1; 
+      transform: scale(1);
+    }
+
+    .message-area { 
+      text-align: center; 
+      width: 100%; 
+      margin-top: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .message-title {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 18px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 1s;
+      filter: drop-shadow(0 2px 4px rgba(255, 107, 157, 0.2));
+      letter-spacing: 1px;
+    }
+    
+    .message-title.show { 
+      opacity: 1; 
+    }
+
+    .message-body {
+      font-size: 1rem; 
+      color: #555;
+      line-height: 1.9;
+      min-height: 100px;
+      white-space: pre-wrap;
+      font-weight: 600; 
+      font-family: 'Prompt', sans-serif;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .love-signature {
+      font-style: italic;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.4rem;
+      margin-top: 25px;
+      opacity: 0;
+      transition: opacity 1s;
+      font-weight: 700;
+      filter: drop-shadow(0 2px 4px rgba(255, 107, 157, 0.2));
+    }
+    
+    .signature-visible { 
+      opacity: 1; 
+    }
+
+    /* --- Animations --- */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes runBear {
+      0% { left: -100px; transform: scaleX(1); }
+      45% { left: calc(100% - 250px); transform: scaleX(1); }
+      50% { left: calc(100% - 250px); transform: scaleX(-1); }
+      95% { left: -100px; transform: scaleX(-1); }
+      100% { left: -100px; transform: scaleX(1); }
+    }
+
+    @keyframes jumpAnimation {
+      0% { bottom: 80px; }
+      50% { bottom: 60%; } 
+      100% { bottom: 80px; }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes marioBump {
+      0% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-20px); }
+      100% { transform: translateX(-50%) translateY(0); }
+    }
+
+    @keyframes marioDropItem {
+      0% { transform: translate(-50%, -50px) scale(0.5); opacity: 0; }
+      30% { transform: translate(-50%, -100px) scale(1.2); opacity: 1; } 
+      100% { transform: translate(-50%, 250px) scale(1); opacity: 1; } 
+    }
+
+    @keyframes explodeOut {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      80% { opacity: 0.8; }
+      100% { transform: translate(var(--moveX), var(--moveY)) scale(0.8); opacity: 0; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .audio-controls {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 200;
+    }
+    
+    .audio-controls button {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+      cursor: pointer;
+      color: white;
+      font-size: 1.2rem;
+      transition: all 0.3s;
+    }
+
+    .audio-controls button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 480px) {
+      .main-wrapper {
+        width: 95%;
+        max-width: 360px;
+        height: 550px;
+      }
+
+      .game-title {
+        font-size: 1.9rem;
+        margin-top: 40px;
+      }
+
+      .flower-title {
+        font-size: 1.9rem;
+        top: 40px;
+      }
+
+      .message-title {
+        font-size: 1.7rem;
+      }
+
+      .couple-photo {
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floating-hearts-bg" id="floatingHearts"></div>
+
+  <div class="main-wrapper">
+    
+    <div class="scene-game" id="sceneGame">
+      <div class="sparkle-container" id="sparkleContainer"></div>
+
+      <div class="game-title">Happy<br>Valentine's Day</div>
+      
+      <div class="target-heart" id="targetHeart">
+        <i class="fas fa-heart"></i>
+      </div>
+      
+      <div id="dropContainer"></div>
+
+      <img src="images/หมี.png" alt="Bear Character" class="bear-character" id="bear">
+      
+      <button class="jump-btn" onclick="bearJump()">Jump</button>
+    </div>
+
+    <div class="scene-flower" id="sceneFlower">
+      <div class="flower-title">Give For You</div>
+
+      <div class="flower-circle">
+        <img src="images/ดอกไม้.png" alt="Flower Gift" class="minimal-flower">
+      </div>
+      
+      <button class="open-btn" onclick="openCard()">Open</button>
+    </div>
+
+    <div class="scene-content" id="sceneContent">
+      <img src="images/3.jpg" alt="Our Photo" class="couple-photo" id="couplePhoto">
+      
+      <div class="message-area">
+        <div class="message-title" id="msgTitle">To My Love</div>
+        <p class="message-body" id="typing-text"></p>
+        <div class="love-signature" id="signature">Forever Yours ❤️</div>
+      </div>
+    </div>
+
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="songs/COCKTAIL.mp3" type="audio/mpeg">
+  </audio>
+  <div class="audio-controls">
+    <button onclick="toggleMusic(event)" id="musicToggle"><i class="fas fa-volume-mute"></i></button>
+  </div>
+
+  <script>
+    /* --- Initialize Effects --- */
+    function createFloatingHearts() {
+      const container = document.getElementById('floatingHearts');
+      setInterval(() => {
+        const heart = document.createElement('i');
+        heart.className = 'fas fa-heart floating-heart-bg';
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+        heart.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        heart.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(heart);
+        
+        setTimeout(() => heart.remove(), 17000);
+      }, 800);
+    }
+
+    function createSparkles() {
+      const container = document.getElementById('sparkleContainer');
+      for (let i = 0; i < 20; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        sparkle.style.animationDelay = Math.random() * 2 + 's';
+        sparkle.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+        container.appendChild(sparkle);
+      }
+    }
+
+    createFloatingHearts();
+    createSparkles();
+
+    /* --- Game Logic --- */
+    const bear = document.getElementById('bear');
+    const targetHeart = document.getElementById('targetHeart');
+    const sceneGame = document.getElementById('sceneGame');
+    const sceneFlower = document.getElementById('sceneFlower');
+    const sceneContent = document.getElementById('sceneContent');
+    const dropContainer = document.getElementById('dropContainer');
+    
+    let isJumping = false;
+    let gameWon = false;
+
+    function bearJump() {
+      if (isJumping || gameWon) return;
+      
+      playMusic();
+      isJumping = true;
+
+      bear.style.animationPlayState = 'running';
+      
+      const currentLeft = bear.offsetLeft;
+      bear.style.animationName = 'none'; 
+      bear.style.left = currentLeft + 'px';
+      
+      bear.style.animationName = 'jumpAnimation';
+      bear.style.animationDuration = '0.9s';
+      bear.style.animationTimingFunction = 'ease-in-out';
+      bear.style.animationIterationCount = '1';
+
+      setTimeout(() => {
+        if (!gameWon) checkCollision();
+      }, 450);
+
+      setTimeout(() => {
+        if (!gameWon) {
+           isJumping = false;
+           bear.style.animationName = 'runBear';
+           bear.style.animationDuration = '2.2s';
+           bear.style.animationTimingFunction = 'linear';
+           bear.style.animationIterationCount = 'infinite';
+        }
+      }, 900);
+    }
+
+    function checkCollision() {
+      const bearRect = bear.getBoundingClientRect();
+      const heartRect = targetHeart.getBoundingClientRect();
+
+      const bearHitBox = {
+        left: bearRect.left + 100, 
+        right: bearRect.right - 100,
+        top: bearRect.top + 20,
+        bottom: bearRect.bottom - 20
+      };
+
+      const overlap = !(bearHitBox.right < heartRect.left ||
+                        bearHitBox.left > heartRect.right ||
+                        bearHitBox.bottom < heartRect.top ||
+                        bearHitBox.top > heartRect.bottom);
+
+      if (overlap) {
+        winGame();
+      }
+    }
+
+    function winGame() {
+      gameWon = true;
+
+      bear.style.opacity = '0';
+      targetHeart.style.opacity = '0';
+
+      spawnFallingHeart();
+
+      setTimeout(() => {
+        createMassiveExplosion();
+
+        setTimeout(() => {
+          sceneGame.style.opacity = '0';
+          sceneGame.style.transform = 'scale(1.2)';
+          setTimeout(() => {
+            sceneGame.style.display = 'none';
+            sceneFlower.classList.add('active');
+          }, 800);
+        }, 1500); 
+
+      }, 1000);
+    }
+
+    function spawnFallingHeart() {
+      const centerX = targetHeart.offsetLeft + targetHeart.offsetWidth / 2;
+      const centerY = targetHeart.offsetTop;
+
+      const fallingHeart = document.createElement('div');
+      fallingHeart.classList.add('drop-item-heart', 'falling-anim');
+      fallingHeart.innerHTML = '<i class="fas fa-heart"></i>';
+      
+      fallingHeart.style.left = centerX + 'px';
+      fallingHeart.style.top = centerY + 'px';
+
+      dropContainer.appendChild(fallingHeart);
+
+      setTimeout(() => {
+        fallingHeart.remove();
+      }, 1000);
+    }
+
+    function createMassiveExplosion() {
+      const rect = targetHeart.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const container = sceneGame;
+
+      for (let i = 0; i < 60; i++) {
+        const heart = document.createElement('i');
+        heart.classList.add('fas', 'fa-heart', 'explosion-heart');
+        
+        heart.style.left = '50%';
+        heart.style.top = '40%'; 
+
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 150 + Math.random() * 250; 
+        
+        const moveX = Math.cos(angle) * distance + 'px';
+        const moveY = Math.sin(angle) * distance + 'px';
+
+        heart.style.setProperty('--moveX', moveX);
+        heart.style.setProperty('--moveY', moveY);
+        
+        heart.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+        heart.style.animationDelay = (Math.random() * 0.2) + 's';
+
+        container.appendChild(heart);
+        setTimeout(() => heart.remove(), 1500);
+      }
+    }
+
+    /* --- Open Card Logic --- */
+    function openCard() {
+      sceneFlower.style.opacity = '0';
+      sceneFlower.style.transform = 'scale(1.2)';
+      
+      setTimeout(() => {
+        sceneFlower.style.display = 'none';
+        sceneContent.classList.add('visible');
+        startContentAnimation();
+      }, 800);
+    }
+
+    /* --- Content Animation --- */
+    const fullMessage = "ขอบคุณที่เข้ามาเป็นเรื่องราวดีๆ \nในชีวิตเค้านะทุกวันที่มีเธอคือวันที่พิเศษ\nรักเธอมากๆ นะครับคนเก่ง ❤️";
+    let typeIndex = 0;
+
+    function startContentAnimation() {
+      setTimeout(() => {
+        document.getElementById('couplePhoto').classList.add('show');
+      }, 300);
+
+      setTimeout(() => {
+        document.getElementById('msgTitle').classList.add('show');
+      }, 1000);
+
+      setTimeout(() => {
+        typeWriter();
+      }, 1800);
+    }
+
+    function typeWriter() {
+      const element = document.getElementById('typing-text');
+      const signature = document.getElementById('signature');
+
+      if (typeIndex < fullMessage.length) {
+        if (fullMessage.charAt(typeIndex) === '\n') {
+          element.innerHTML += '<br>';
+        } else {
+          element.innerHTML += fullMessage.charAt(typeIndex);
+        }
+        typeIndex++;
+        setTimeout(typeWriter, 80);
+      } else {
+        signature.classList.add('signature-visible');
+      }
+    }
+
+    /* --- Audio Logic --- */
+    let isMusicPlaying = false;
+    const music = document.getElementById('bgMusic');
+    const musicToggle = document.getElementById('musicToggle');
+
+    function toggleMusic(event) {
+      if(event) event.stopPropagation();
+      if (isMusicPlaying) {
+        music.pause();
+        isMusicPlaying = false;
+        musicToggle.innerHTML = '<i class="fas fa-volume-mute"></i>';
+      } else {
+        music.play();
+        isMusicPlaying = true;
+        musicToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+      }
+    }
+    
+    function playMusic() {
+      if(!isMusicPlaying) {
+        music.play().then(() => {
+          isMusicPlaying = true;
+          musicToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+        }).catch(e => console.log("Audio play failed", e));
+      }
+    }
+  </script>
+</body>
+</html>
